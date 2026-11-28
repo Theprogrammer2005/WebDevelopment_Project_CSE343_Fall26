@@ -1,0 +1,78 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 15px 6%;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+/* Logo */
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.logo-icon {
+  font-size: 25px;
+}
+
+/* Navigation Links */
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-left: 45px;
+}
+
+.navbar-links a {
+  text-decoration: none;
+  color: #333;
+  font-size: 15px;
+}
+
+.navbar-links a:hover {
+  color: #777;
+}
+
+/* Authentication Buttons */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.navbar-actions button {
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.signin-btn {
+  background: white;
+  border: 1px solid #333;
+  color: #333;
+}
+
+.register-btn {
+  background: #222;
+  border: 1px solid #222;
+  color: white;
+}
+
+.language-btn {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+}

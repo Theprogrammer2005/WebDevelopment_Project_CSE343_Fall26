@@ -1,0 +1,96 @@
+.EventCard-section {
+  width: 90%;
+  max-width: 1400px;
+  margin: 30px auto;
+}
+
+/* Section Header */
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.section-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Slider Buttons */
+
+.slider-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.slider-buttons button {
+  width: 35px;
+  height: 35px;
+
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.slider-buttons button:hover {
+  background: #f0f0f0;
+}
+
+/* Events Container */
+
+.EventCard-container {
+  display: flex;
+  gap: 12px;
+
+  overflow-x: auto;
+  scroll-behavior: smooth;
+
+  padding-bottom: 10px;
+}
+
+/* Hide scrollbar visually */
+.EventCard-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.EventCard-container::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 10px;
+}
+
+/* Event Card */
+
+.EventCard-card {
+  flex: 0 0 150px;
+  min-width: 0;
+}
+
+.event-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+
+  background-color: #e9e9e9;
+  background-image:
+    linear-gradient(45deg, transparent 49.5%, #c7c7c7 50%, transparent 50.5%),
+    linear-gradient(-45deg, transparent 49.5%, #c7c7c7 50%, transparent 50.5%);
+
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.EventCard-card h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 7px;
+}
+
+.EventCard-card p {
+  font-size: 11px;
+  color: #777;
+  margin-top: 3px;
+}
