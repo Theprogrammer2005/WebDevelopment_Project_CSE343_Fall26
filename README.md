@@ -1,6 +1,6 @@
 # WebDevelopment_Project_CSE343_Fall26
 
-Event Ticketing Platform (Project Idea 2) built on the MERN stack with TypeScript.
+Event Ticketing Platform (Project Idea 2) built on the MERN stack (JavaScript).
 
 - **Organizer app**: create and manage events, ticket types, bookings, check-in
 - **Attendee app**: browse and book events, manage bookings, comment, rate
@@ -30,15 +30,14 @@ Both apps proxy `/api/*` to the server in development, so frontend code calls `/
 
 ## Scripts (run from the repo root)
 
-| Script                                                  | What it does                        |
-| ------------------------------------------------------- | ----------------------------------- |
-| `npm run dev`                                           | Server + both apps together         |
-| `npm run dev:server` / `dev:attendee` / `dev:organizer` | Run one part only                   |
-| `npm run build`                                         | Production build of every workspace |
-| `npm run typecheck`                                     | TypeScript check of every workspace |
-| `npm run lint`                                          | ESLint                              |
-| `npm run format`                                        | Prettier (write)                    |
-| `npm test`                                              | Server tests (Vitest + Supertest)   |
+| Script                                                  | What it does                      |
+| ------------------------------------------------------- | --------------------------------- |
+| `npm run dev`                                           | Server + both apps together       |
+| `npm run dev:server` / `dev:attendee` / `dev:organizer` | Run one part only                 |
+| `npm run build`                                         | Production build of both apps     |
+| `npm run lint`                                          | ESLint                            |
+| `npm run format`                                        | Prettier (write)                  |
+| `npm test`                                              | Server tests (Vitest + Supertest) |
 
 Install a package into one workspace with `-w`, e.g. `npm install zod -w server`.
 

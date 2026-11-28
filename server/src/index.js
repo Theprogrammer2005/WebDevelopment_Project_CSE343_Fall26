@@ -1,6 +1,6 @@
-import { env } from './config/env';
-import { connectDB } from './db';
-import { createApp } from './app';
+import { env } from './config/env.js';
+import { connectDB } from './db.js';
+import { createApp } from './app.js';
 
 async function main() {
   await connectDB(env.mongoUri);
