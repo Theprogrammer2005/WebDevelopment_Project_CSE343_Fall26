@@ -2,10 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { env } from './config/env';
-import apiRouter from './routes';
-import docsRouter from './docs/swagger';
-import { errorHandler, notFound } from './middleware/errorHandler';
+import { env } from './config/env.js';
+import apiRouter from './routes/index.js';
+import docsRouter from './docs/swagger.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
 
 export function createApp() {
   const app = express();

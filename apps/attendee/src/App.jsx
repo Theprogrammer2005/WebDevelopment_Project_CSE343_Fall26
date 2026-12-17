@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router-dom';
 import { api } from './lib/api';
 
 function Home() {
   const [apiStatus, setApiStatus] = useState('checking…');
 
   useEffect(() => {
-    api<{ status: string }>('/health')
+    api('/health')
       .then((data) => setApiStatus(data.status))
       .catch(() => setApiStatus('unreachable'));
   }, []);

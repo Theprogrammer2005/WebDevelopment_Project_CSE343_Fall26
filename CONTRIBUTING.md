@@ -65,7 +65,6 @@ You only do this once.
 
    ```bash
    npm run lint
-   npm run typecheck
    npm test
    ```
 
@@ -97,7 +96,7 @@ You only do this once.
 
 **Code**
 
-- Files and variables: `camelCase`. React components: `PascalCase` (`EventCard.tsx`).
+- Files and variables: `camelCase`. React components: `PascalCase` (`EventCard.jsx`).
 - MongoDB fields: `camelCase` (`startsAt`, `createdAt`).
 
 ## 4. Where code goes
@@ -110,10 +109,10 @@ You only do this once.
 | A Mongoose model              | `server/src/models/`                           |
 | Request validation            | `server/src/validators/`                       |
 | An API test                   | `server/test/`                                 |
-| API documentation for a route | `server/src/docs/swagger.ts`                   |
+| API documentation for a route | `server/src/docs/swagger.js`                   |
 | A page in an app              | `apps/<attendee or organizer>/src/pages/`      |
 | A reusable UI piece           | `apps/<attendee or organizer>/src/components/` |
-| Types used by server and apps | `packages/shared/src/`                         |
+| Code used by server and apps  | `packages/shared/src/`                         |
 | Diagrams, docs, deliverables  | `docs/`                                        |
 
 To add a package to one part only, use `-w`:
@@ -127,7 +126,7 @@ npm install some-package -w attendee
 
 Before asking for a review, make sure:
 
-- [ ] Lint, typecheck and tests pass
+- [ ] Lint and tests pass
 - [ ] You tested your change by running the app
 - [ ] New API routes are added to the Swagger docs
 - [ ] No `.env`, passwords or `console.log` debugging left in

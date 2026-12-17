@@ -5,16 +5,16 @@ export default function Home() {
  
   const [events, setEvents]= useState([{ id: "1", title: "Tech Conference 2026", genre: "Technology",price: 100, date: "1/12/2026", tickets: 150 }]);
 
-  const deleteEvent = function(id: string):void{
+  const deleteEvent = function(id){
     setEvents(events.filter((event) => event.id != id))
 
   }
 
-  const editEvent = function():void{
+  const editEvent = function(){
 
 
   }
-  const addEvent = function():void{
+  const addEvent = function(){
 
 
   }
