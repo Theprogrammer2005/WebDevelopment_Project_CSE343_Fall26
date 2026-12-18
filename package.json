@@ -11,6 +11,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "demo:summary": "concurrently -k \"cd server && node demo.js\" \"npm:dev:attendee\"",
     "dev": "concurrently -n server,attendee,organizer -c blue,green,magenta \"npm:dev:server\" \"npm:dev:attendee\" \"npm:dev:organizer\"",
     "dev:server": "npm run dev -w server",
     "dev:attendee": "npm run dev -w attendee",

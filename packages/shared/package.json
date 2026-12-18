@@ -5,6 +5,8 @@
   "type": "module",
   "main": "./src/index.js",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./demoFeedback": "./src/demoFeedback.js",
+    "./theme.css": "./src/theme.css"
   }
 }

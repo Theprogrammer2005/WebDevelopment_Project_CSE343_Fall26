@@ -1,5 +1,7 @@
+import { demoId, demoFeedback } from '@app/shared/demoFeedback';
+import CommentSummary from './components/CommentSummary';
 import { useEffect, useState } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useParams } from 'react-router-dom';
 import { api } from './lib/api';
 
 function Home() {
@@ -23,6 +25,30 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/events/:eventId/summary" element={<SummaryPage />} />
     </Routes>
+  );
+}
+
+function SummaryPage() {
+  const { eventId } = useParams();
+  return (
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-8 sm:px-6">
+      <h1 className="text-2xl font-bold sm:text-3xl">Event feedback</h1>
+      <section className="flex max-w-xl flex-col gap-4">
+        <h2 className="text-xl font-semibold">Attendee comments</h2>
+        {import.meta.env.DEV && eventId === demoId && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-muted">Local demo · 3 sample comments</p>
+            {demoFeedback.map((text) => (
+              <p key={text} className="rounded-lg border border-line bg-surface p-4 text-base">
+                {text}
+              </p>
+            ))}
+          </div>
+        )}
+        <CommentSummary key={eventId} eventId={eventId} />
+      </section>
+    </main>
   );
 }
