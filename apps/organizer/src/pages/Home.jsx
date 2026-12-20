@@ -1,42 +1,57 @@
-import { useState } from 'react';
-import EventDetails from '../components/EventDetails'; 
+import { useNavigate } from 'react-router-dom';
+import PageHeader from '../components/PageHeader';
+import EventDetails from '../components/EventDetails';
 
-export default function Home() {
- 
-  const [events, setEvents]= useState([{ id: "1", title: "Tech Conference 2026", genre: "Technology",price: 100, date: "1/12/2026", tickets: 150 }]);
+const PRIMARY_BUTTON =
+  'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-ink bg-ink px-4 text-sm font-medium whitespace-nowrap text-white hover:border-ink-hover hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50';
 
-  const deleteEvent = function(id){
-    setEvents(events.filter((event) => event.id != id))
+export default function Home({ events, onDelete }) {
+  const navigate = useNavigate();
 
-  }
+  const editEvent = (id) => {
+    navigate(`/organizer/events/${id}/edit`);
+  };
 
-  const editEvent = function(){
+  const addEvent = () => {
+    navigate('/organizer/events/new');
+  };
 
-
-  }
-  const addEvent = function(){
-
-
-  }
   return (
-    <div style={{gap:'20px', fontWeight:"bold"}}>
-      <h1>My Events Dashboard</h1>
-      <button style={{backgroundColor:"green"}} onClick={addEvent}>Add Event</button>
-      <div style={{ display: 'flex', gap: '20px'}}>
-        {events.map((event) => (
-        <EventDetails
-          key={event.id}
-          title={event.title} 
-          genre = {event.genre}
-          price = {event.price}
-          date={event.date} 
-          tickets={event.tickets}
-          onDelete={() => deleteEvent(event.id)}
-          onEdit={editEvent}
-        
-    />
-        ))}
-      </div>
-    </div>
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-8 sm:px-6">
+      <PageHeader
+        title="My events"
+        subtitle="Manage your events"
+        onAdd={addEvent}
+      />
+
+      {events.length === 0 ? (
+        <div className="rounded-lg border border-line bg-surface p-8 text-center">
+          <p className="text-base font-medium">No events yet</p>
+          <p className="mt-1 text-sm text-muted">
+            Create your first event to start selling tickets.
+          </p>
+          <div className="mt-4 flex justify-center">
+            <button type="button" onClick={addEvent} className={PRIMARY_BUTTON}>
+              Add event
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {events.map((event) => (
+            <EventDetails
+              key={event.id}
+              title={event.title}
+              genre={event.genre}
+              price={event.price}
+              date={event.date}
+              tickets={event.tickets}
+              onEdit={() => editEvent(event.id)}
+              onDelete={() => onDelete(event.id)}
+            />
+          ))}
+        </div>
+      )}
+    </main>
   );
 }
