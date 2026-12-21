@@ -1,55 +1,44 @@
-import Button from './Button';
-import Badge from './Badge';
-import {
-  formatDateTime,
-  getPriceSummary,
-  getTotalCapacity,
-} from '../lib/format';
+import Badge from '@app/shared/components/Badge';
+import Button from '@app/shared/components/Button';
+import EventImage from '@app/shared/components/EventImage';
+import { countSold, countTickets, getEventStatus, hasStarted } from '@app/shared/lib/events';
+import { formatDateTime, getPriceSummary } from '@app/shared/lib/format';
 
-export default function EventDetails({ event, onEdit, onCancel }) {
-  const isCancelled = event.status === 'Cancelled';
-  const capacity = getTotalCapacity(event.ticketTypes);
-  const ticketTypesCount = event.ticketTypes.length;
+export default function EventDetails({ event, onCancel }) {
+  const status = getEventStatus(event);
+  const isOpen = event.status === 'published' && !hasStarted(event);
 
   return (
     <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
-      {event.image ? (
-        <img
-          src={event.image}
-          alt=""
-          className="aspect-video w-full bg-surface-muted object-cover"
-        />
-      ) : (
-        <div className="aspect-video w-full bg-surface-muted" />
-      )}
+      <EventImage src={event.image} />
 
       <div className="flex flex-1 flex-col gap-1 p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-semibold">{event.title}</h3>
-          <Badge status={event.status} />
+          <h3 className="min-w-0 text-base font-semibold break-words">{event.title}</h3>
+          <Badge tone={status.tone}>{status.label}</Badge>
         </div>
 
         <p className="text-sm text-muted">{event.category}</p>
         <p className="text-sm text-muted">{formatDateTime(event.dateTime)}</p>
         <p className="text-sm text-muted">{event.venue}</p>
-        <p className="text-sm font-medium">
-          {getPriceSummary(event.ticketTypes)}
-        </p>
+        <p className="text-sm font-medium">{getPriceSummary(event.ticketTypes)}</p>
         <p className="text-sm text-muted">
-          {ticketTypesCount}{' '}
-          {ticketTypesCount === 1 ? 'ticket type' : 'ticket types'} ·{' '}
-          {capacity} {capacity === 1 ? 'ticket' : 'tickets'} total
+          {countSold(event)} of {countTickets(event)} tickets sold
         </p>
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={onEdit} disabled={isCancelled}>
-            Edit
+        <div className="mt-auto flex flex-wrap gap-2 pt-3">
+          <Button variant="secondary" to={`/events/${event._id}`}>
+            Attendees
           </Button>
-
-          {!isCancelled && (
-            <Button variant="danger" onClick={onCancel}>
-              Cancel event
-            </Button>
+          {isOpen && (
+            <>
+              <Button variant="secondary" to={`/events/${event._id}/edit`}>
+                Edit
+              </Button>
+              <Button variant="danger" onClick={onCancel}>
+                Cancel event
+              </Button>
+            </>
           )}
         </div>
       </div>
