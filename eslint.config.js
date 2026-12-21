@@ -19,11 +19,11 @@ export default [
     },
   },
   {
-    files: ['server/**/*.js', 'packages/**/*.js', '*.js'],
+    files: ['server/**/*.js', '*.js'],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['apps/**/*.{js,jsx}'],
+    files: ['apps/**/*.{js,jsx}', 'packages/**/*.{js,jsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {

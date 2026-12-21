@@ -1,3 +1,6 @@
+/* Tells Tailwind to also look for class names in the shared components. */
+@source './components';
+
 @theme {
   --color-ink: #222222;
   --color-ink-hover: #444444;
