@@ -1,20 +1,18 @@
 import js from '@eslint/js';
 import globals from 'globals';
-import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier';
 
-export default tseslint.config(
+export default [
   { ignores: ['**/dist', '**/node_modules', '**/coverage'] },
   js.configs.recommended,
-  ...tseslint.configs.recommended,
   {
     files: ['server/**/*.{ts,js}', 'packages/**/*.{ts,js}'],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['apps/**/*.{ts,tsx}'],
+    files: ['apps/**/*.{js,jsx}', 'packages/**/*.{js,jsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {
@@ -23,9 +21,8 @@ export default tseslint.config(
     },
   },
   {
-    rules: {
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-    },
+    files: ['apps/*/vite.config.js'],
+    languageOptions: { globals: globals.node },
   },
   prettier,
-);
+];

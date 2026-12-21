@@ -32,7 +32,7 @@ You only do this once.
 
    - API: http://localhost:5000/api (docs at `/api/docs`)
    - Attendee app: http://localhost:5173
-   - Organizer app: http://localhost:5174
+   - Organizer app: http://localhost:5174/organizer/
 
    Stop it with **Ctrl + C**.
 
@@ -65,7 +65,6 @@ You only do this once.
 
    ```bash
    npm run lint
-   npm run typecheck
    npm test
    ```
 
@@ -97,8 +96,8 @@ You only do this once.
 
 **Code**
 
-- Files and variables: `camelCase`. React components: `PascalCase` (`EventCard.tsx`).
-- MongoDB fields: `camelCase` (`startsAt`, `createdAt`).
+- Files and variables: `camelCase`. React components: `PascalCase` (`EventCard.jsx`).
+- MongoDB fields: `camelCase` (`dateTime`, `createdAt`).
 
 ## 4. Where code goes
 
@@ -108,12 +107,12 @@ You only do this once.
 | The handler for that route    | `server/src/controllers/`                      |
 | Business logic                | `server/src/services/`                         |
 | A Mongoose model              | `server/src/models/`                           |
-| Request validation            | `server/src/validators/`                       |
+| Validation rules              | The model in `server/src/models/`              |
 | An API test                   | `server/test/`                                 |
-| API documentation for a route | `server/src/docs/swagger.ts`                   |
+| API documentation for a route | `server/src/docs/openapi.js`                   |
 | A page in an app              | `apps/<attendee or organizer>/src/pages/`      |
-| A reusable UI piece           | `apps/<attendee or organizer>/src/components/` |
-| Types used by server and apps | `packages/shared/src/`                         |
+| A UI piece used by one app    | `apps/<attendee or organizer>/src/components/` |
+| A UI piece used by both apps  | `packages/shared/src/components/`              |
 | Diagrams, docs, deliverables  | `docs/`                                        |
 
 To add a package to one part only, use `-w`:
@@ -127,7 +126,7 @@ npm install some-package -w attendee
 
 Before asking for a review, make sure:
 
-- [ ] Lint, typecheck and tests pass
+- [ ] Lint and tests pass
 - [ ] You tested your change by running the app
 - [ ] New API routes are added to the Swagger docs
 - [ ] No `.env`, passwords or `console.log` debugging left in
@@ -136,7 +135,6 @@ Before asking for a review, make sure:
 ## 6. Rules
 
 - You must be able to **explain every line you commit**. It will be discussed.
-- Use AI tools responsibly: understand the code before you commit it.
 - Do not copy code from other teams.
 - If you are stuck for more than an hour, ask in the group chat.
 - Pull `main` often to avoid big merge conflicts.
