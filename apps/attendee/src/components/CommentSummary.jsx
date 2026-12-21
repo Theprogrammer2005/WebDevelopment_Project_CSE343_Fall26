@@ -1,6 +1,6 @@
-import { api } from '../lib/api';
+import { api } from '@app/shared/lib/api';
 import { useState } from 'react';
-import Button from './Button';
+import Button from '@app/shared/components/Button';
 
 export default function CommentSummary({ eventId }) {
   const [state, setState] = useState({});
@@ -27,7 +27,7 @@ export default function CommentSummary({ eventId }) {
             {error ? 'Try again' : data ? 'Refresh summary' : 'Summarize comments'}
           </Button>
         </div>
-        <div role="status" aria-live="polite">
+        <div role="status" aria-live="polite" className="empty:hidden">
           {loading && <p className="text-sm text-muted">Summarizing comments…</p>}
           {error && <p className="text-sm text-danger">{error}</p>}
           {data?.count === 0 && (

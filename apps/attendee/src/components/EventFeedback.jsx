@@ -1,150 +1,97 @@
-import { useEffect, useState } from 'react';
-import Button from './Button';
+import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import Button from '@app/shared/components/Button';
+import Card from '@app/shared/components/Card';
+import Field from '@app/shared/components/Field';
+import Loadable from '@app/shared/components/Loadable';
+import Message from '@app/shared/components/Message';
+import Section from '@app/shared/components/Section';
+import TextLink from '@app/shared/components/TextLink';
+import { api } from '@app/shared/lib/api';
+import { hasStarted } from '@app/shared/lib/events';
+import { formatDate } from '@app/shared/lib/format';
+import { useAction } from '@app/shared/lib/useAction';
+import { useApi } from '@app/shared/lib/useApi';
+import { useAuth } from '@app/shared/lib/useAuth';
+import CommentSummary from './CommentSummary';
+import RatingForm from './RatingForm';
 
-export default function EventFeedback({ eventId, organizerId, authFetch }) {
-  const [reviews, setReviews] = useState([]);
-  const [average, setAverage] = useState(0);
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [formError, setFormError] = useState('');
-  const [flagMessage, setFlagMessage] = useState('');
+function getRatingText({ ratingCount, averageRating }) {
+  if (ratingCount === 0) return 'No ratings yet. People who booked can rate once the event starts.';
+  return `Rated ${averageRating} out of 5 by ${ratingCount} ${ratingCount === 1 ? 'person' : 'people'}.`;
+}
 
-  async function loadReviews() {
-    setLoading(true);
-    setError('');
-    try {
-      const res = await fetch(`/api/events/${eventId}/reviews`);
-      if (!res.ok) throw new Error();
-      const data = await res.json();
-      setReviews(data.reviews);
-      setAverage(data.averageRating);
-    } catch {
-      setError("We couldn't load the comments.");
-    } finally {
-      setLoading(false);
-    }
-  }
+export default function EventFeedback({ event, onRated }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const [text, setText] = useState('');
+  const comments = useApi(`/events/${event._id}/comments`);
+  const canRate = event.mine?.hasBooking && hasStarted(event) && event.status !== 'cancelled';
 
-  useEffect(() => {
-    loadReviews();
-  }, [eventId]);
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setFormError('');
-    if (rating < 1 || rating > 5) {
-      setFormError('Choose a rating between 1 and 5.');
-      return;
-    }
-    const res = await authFetch(`/api/events/${eventId}/reviews`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rating, comment }),
-    });
-    if (!res.ok) {
-      setFormError('Could not save your review. Try again.');
-      return;
-    }
-    setComment('');
-    loadReviews();
-  }
-
-  async function handleFlagOrganizer() {
-    setFlagMessage('');
-    const res = await authFetch('/api/flags', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        targetUser: organizerId,
-        event: eventId,
-        reason: 'misrepresentation',
-      }),
-    });
-    const data = await res.json();
-    setFlagMessage(data.message || 'Could not flag organizer.');
-  }
+  const post = useAction(async () => {
+    await api(`/events/${event._id}/comments`, { method: 'POST', body: { text } });
+    setText('');
+    comments.reload();
+  });
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">
-          Ratings & comments {reviews.length > 0 && `(${average} / 5)`}
-        </h2>
-        <Button variant="danger" onClick={handleFlagOrganizer}>
-          Flag organizer
-        </Button>
-      </div>
-      {flagMessage && <p className="text-sm text-muted">{flagMessage}</p>}
+    <Section title="Ratings and comments">
+      <p className="text-sm text-muted">{getRatingText(event)}</p>
 
-      <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4 rounded-lg border border-line p-4">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="rating" className="text-sm font-medium">
-            Your rating
-          </label>
-          <select
-            id="rating"
-            value={rating}
-            onChange={(e) => setRating(Number(e.target.value))}
-            className="h-10 rounded-md border border-line-strong bg-surface px-3 text-base focus-visible:outline-2 focus-visible:outline-accent"
+      {user ? (
+        <>
+          {canRate && <RatingForm event={event} onRated={onRated} />}
+          <CommentSummary eventId={event._id} />
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              post.run();
+            }}
+            className="flex flex-col gap-4"
           >
-            {[5, 4, 3, 2, 1].map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? 'star' : 'stars'}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="comment" className="text-sm font-medium">
-            Comment
-          </label>
-          <textarea
-            id="comment"
-            rows={3}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            placeholder="Share how the event went"
-            aria-invalid={Boolean(formError)}
-            className="rounded-md border border-line-strong bg-surface p-3 text-base placeholder:text-muted focus-visible:outline-2 focus-visible:outline-accent aria-invalid:border-danger"
-          />
-          {formError && <p className="text-sm text-danger">{formError}</p>}
-        </div>
-
-        <div>
-          <Button type="submit" variant="primary">
-            Post review
-          </Button>
-        </div>
-      </form>
-
-      {loading && <p className="text-sm text-muted">Loading comments…</p>}
-      {!loading && error && (
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-sm text-danger">{error}</p>
-          <Button variant="secondary" onClick={loadReviews}>
-            Try again
-          </Button>
-        </div>
+            <Field
+              label="Your comment"
+              as="textarea"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Ask a question or share how the event went"
+              maxLength={1000}
+              required
+            />
+            <Message>{post.error}</Message>
+            <Button type="submit" className="self-start" disabled={post.busy}>
+              Post comment
+            </Button>
+          </form>
+        </>
+      ) : (
+        <p className="text-base">
+          <TextLink to="/login" state={{ from: pathname }}>
+            Sign in
+          </TextLink>{' '}
+          to rate, comment and see an AI summary of the comments.
+        </p>
       )}
-      {!loading && !error && reviews.length === 0 && (
-        <p className="text-sm text-muted">No comments yet. Be the first to review this event.</p>
-      )}
-      {!loading && !error && reviews.length > 0 && (
-        <div className="flex flex-col gap-4">
-          {reviews.map((r) => (
-            <article key={r._id} className="rounded-lg border border-line bg-surface p-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-semibold">{r.attendee?.name || 'Attendee'}</h3>
-                <span className="text-sm font-medium tabular-nums">{r.rating} / 5</span>
-              </div>
-              {r.comment && <p className="mt-1 text-base">{r.comment}</p>}
-            </article>
-          ))}
-        </div>
-      )}
-    </section>
+
+      <Loadable request={comments} name="comments">
+        {(list) =>
+          list.length === 0 ? (
+            <p className="text-sm text-muted">No comments yet. Be the first to leave one.</p>
+          ) : (
+            list.map((comment) => (
+              <Card key={comment._id}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-base font-semibold">{comment.attendee.name}</h3>
+                  <p className="text-sm text-muted">{formatDate(comment.createdAt)}</p>
+                </div>
+                <p dir="auto" className="mt-1 text-base break-words whitespace-pre-line">
+                  {comment.text}
+                </p>
+              </Card>
+            ))
+          )
+        }
+      </Loadable>
+    </Section>
   );
 }

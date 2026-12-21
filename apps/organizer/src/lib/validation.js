@@ -12,6 +12,8 @@ export function validateEventForm(values) {
     errors.dateTime = 'Enter a date and time';
   } else if (Number.isNaN(new Date(values.dateTime).getTime())) {
     errors.dateTime = 'Enter a valid date and time';
+  } else if (new Date(values.dateTime) <= new Date()) {
+    errors.dateTime = 'Choose a date in the future';
   }
 
   if (!values.venue.trim()) errors.venue = 'Enter a venue';
@@ -49,11 +51,7 @@ export function validateEventForm(values) {
       }
 
       const price = Number(ticket.price);
-      if (
-        ticket.price === '' ||
-        Number.isNaN(price) ||
-        price < 0
-      ) {
+      if (ticket.price === '' || Number.isNaN(price) || price < 0) {
         rowError.price = 'Enter a price of 0 or more';
       }
 
@@ -71,9 +69,7 @@ export function validateEventForm(values) {
     });
   }
 
-  const hasRowErrors = ticketRowErrors.some(
-    (row) => row && Object.keys(row).length > 0,
-  );
+  const hasRowErrors = ticketRowErrors.some((row) => row && Object.keys(row).length > 0);
 
   return {
     errors,

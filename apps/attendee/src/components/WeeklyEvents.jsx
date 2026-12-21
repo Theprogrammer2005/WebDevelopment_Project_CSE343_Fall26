@@ -1,88 +1,37 @@
-import { useRef } from "react";
-import "./WeeklyEvents.css";
+import Button from '@app/shared/components/Button';
+import EventImage from '@app/shared/components/EventImage';
+import { formatDateTime } from '@app/shared/lib/format';
+import Slider from './Slider';
 
-const weeklyEvents = [
-  {
-    id: 1,
-    name: "Cairo Music Festival",
-    date: "Friday, Dec 25 · 8:00 PM",
-    venue: "New Cairo, Egypt",
-    description:
-      "Enjoy an unforgettable night of music and live performances."
-  },
-  {
-    id: 2,
-    name: "Egyptian Premier League",
-    date: "Saturday, Dec 26 · 7:00 PM",
-    venue: "Cairo International Stadium",
-    description:
-      "Experience the excitement of live football with fellow fans."
-  }
-];
+const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-function WeeklyEvents() {
-  const sliderRef = useRef(null);
-
-  function scrollEvents(direction) {
-    sliderRef.current.scrollBy({
-      left: direction * 550,
-      behavior: "smooth"
-    });
-  }
+export default function WeeklyEvents({ events }) {
+  const thisWeek = events.filter((event) => new Date(event.dateTime) - new Date() < WEEK);
+  if (thisWeek.length === 0) return null;
 
   return (
-    <section className="weekly-section">
-
-      <div className="section-header">
-        <h2>Happening this week</h2>
-
-        <div className="slider-buttons">
-          <button onClick={() => scrollEvents(-1)}>
-            &#8249;
-          </button>
-
-          <button onClick={() => scrollEvents(1)}>
-            &#8250;
-          </button>
-        </div>
-      </div>
-
-      <div className="weekly-container" ref={sliderRef}>
-
-        {weeklyEvents.map((event) => (
-          <div className="weekly-card" key={event.id}>
-
-            <div className="weekly-image"></div>
-
-            <div className="weekly-info">
-
-              <h3>{event.name}</h3>
-
-              <p className="weekly-date">
-                {event.date}
-              </p>
-
-              <p className="weekly-venue">
-                {event.venue}
-              </p>
-
-              <p className="weekly-description">
-                {event.description}
-              </p>
-
-              <button className="view-event-btn">
-                View event
-              </button>
-
-            </div>
-
+    <Slider title="Happening this week">
+      {thisWeek.map((event) => (
+        <article
+          key={event._id}
+          className="flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-lg border border-line bg-surface sm:w-[36rem] sm:flex-row"
+        >
+          <div className="shrink-0 sm:w-64">
+            <EventImage src={event.image} className="sm:aspect-auto sm:h-full" />
           </div>
-        ))}
-
-      </div>
-
-    </section>
+          <div className="flex flex-1 flex-col items-start gap-1 p-4">
+            <h3 className="text-base font-semibold">{event.title}</h3>
+            <p className="text-sm font-medium">{formatDateTime(event.dateTime)}</p>
+            <p className="text-sm text-muted">{event.venue}</p>
+            <p className="line-clamp-2 text-sm text-muted">{event.description}</p>
+            <div className="mt-auto pt-3">
+              <Button variant="secondary" to={`/events/${event._id}`}>
+                View event
+              </Button>
+            </div>
+          </div>
+        </article>
+      ))}
+    </Slider>
   );
 }
-
-export default WeeklyEvents;

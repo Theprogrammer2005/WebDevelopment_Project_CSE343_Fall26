@@ -1,65 +1,39 @@
-import { useState } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
-import Home from './pages/Home';
+import { Route, Routes } from 'react-router-dom';
+import AuthPage from '@app/shared/components/AuthPage';
+import Layout from '@app/shared/components/Layout';
+import NotFound from '@app/shared/components/NotFound';
+import RequireAuth from '@app/shared/components/RequireAuth';
 import AddEvent from './pages/AddEvent';
 import EditEvent from './pages/EditEvent';
+import EventAttendees from './pages/EventAttendees';
+import Home from './pages/Home';
 
-const initialEvents = [
-  {
-    id: '1',
-    title: 'Tech Conference 2026',
-    description: 'Annual conference on software, AI, and product design.',
-    category: 'Technology',
-    dateTime: '2026-12-01T18:00:00Z',
-    venue: 'Cairo Convention Center',
-    image: '',
-    status: 'Published',
-    ticketTypes: [
-      { id: 't1', name: 'General', price: 100, quantity: 200 },
-      { id: 't2', name: 'VIP', price: 300, quantity: 50 },
-    ],
-  },
+const LINKS = [
+  { to: '/', label: 'My events' },
+  { to: '/events/new', label: 'Create event' },
 ];
 
+const ATTENDEE_SITE = {
+  href: import.meta.env.DEV ? 'http://localhost:5173/' : '/',
+  label: 'Find events to attend',
+};
+
+const AUTH_TEXT = 'Create events, sell tickets and check in attendees.';
+
 export default function App() {
-  const [events, setEvents] = useState(initialEvents);
-
-  const addEvent = (newEvent) => {
-    setEvents((prev) => [...prev, newEvent]);
-  };
-
-  const updateEvent = (id, updated) => {
-    setEvents((prev) =>
-      prev.map((event) =>
-        event.id === id ? { ...event, ...updated } : event,
-      ),
-    );
-  };
-
-  const cancelEvent = (id) => {
-    setEvents((prev) =>
-      prev.map((event) =>
-        event.id === id ? { ...event, status: 'Cancelled' } : event,
-      ),
-    );
-  };
-
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/organizer/dashboard" replace />} />
-      <Route
-        path="/organizer/dashboard"
-        element={<Home events={events} onCancelEvent={cancelEvent} />}
-      />
-      <Route
-        path="/organizer/events/new"
-        element={<AddEvent onAdd={addEvent} />}
-      />
-      <Route
-        path="/organizer/events/:id/edit"
-        element={<EditEvent events={events} onUpdate={updateEvent} />}
-      />
-      <Route path="*" element={<Navigate to="/organizer/dashboard" replace />} />
+      <Route element={<Layout label="Organizer" links={LINKS} otherSite={ATTENDEE_SITE} />}>
+        <Route path="login" element={<AuthPage key="login" subtitle={AUTH_TEXT} />} />
+        <Route path="register" element={<AuthPage key="register" isNew subtitle={AUTH_TEXT} />} />
+        <Route element={<RequireAuth />}>
+          <Route index element={<Home />} />
+          <Route path="events/new" element={<AddEvent />} />
+          <Route path="events/:eventId/edit" element={<EditEvent />} />
+          <Route path="events/:eventId" element={<EventAttendees />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
   );
 }
