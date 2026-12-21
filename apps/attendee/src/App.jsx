@@ -3,6 +3,13 @@ import CommentSummary from './components/CommentSummary';
 import { useEffect, useState } from 'react';
 import { Route, Routes, useParams } from 'react-router-dom';
 import { api } from './lib/api';
+import Navbar from "./components/Navbar";               // Start of attendee components
+import SearchBar from "./components/Searchbar";
+import EventCard from "./components/EventCard";
+import WeeklyEvents from "./components/WeeklyEvents";
+import EventList from "./components/EventList";
+import { concertEvents } from "./data/events";
+import { sportsEvents } from "./data/events";           // End of attendee components
 
 function Home() {
   const [apiStatus, setApiStatus] = useState('checking…');
@@ -26,6 +33,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/events/:eventId/summary" element={<SummaryPage />} />
+      <Route path="/events/:eventId/attendee" element={<AttendeePage />} />
     </Routes>
   );
 }
@@ -50,5 +58,26 @@ function SummaryPage() {
         <CommentSummary key={eventId} eventId={eventId} />
       </section>
     </main>
+  );
+}
+
+function AttendeePage() {
+  return (
+    <>
+      <Navbar />
+      <SearchBar />
+      <EventCard />
+      <WeeklyEvents />
+      <EventList
+        title="Concerts"
+        events={concertEvents}
+        seeAllText="see all concerts"
+      />
+      <EventList
+        title="Sports"
+        events={sportsEvents}
+        seeAllText="See all sports"
+      />
+    </>
   );
 }
