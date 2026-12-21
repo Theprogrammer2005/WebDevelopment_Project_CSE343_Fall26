@@ -25,7 +25,7 @@ test('send only selected feedback to simulated provider', async () => {
     { eventId: 'b'.repeat(24), text: 'another event' },
   ];
   const mock = async (url, options) => {
-    assert.equal(url, 'https://api.groq.com/openai/v1/chat/completions');
+    assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
     assert.deepEqual(JSON.parse(JSON.parse(options.body).messages[1].content), ['الصوت ممتاز']);
     return Response.json({ choices: [{ message: { content: 'صوت ممتاز' } }] });
   };
@@ -69,11 +69,9 @@ test('local sample is labeled and cannot read other events', async () => {
   const { vi } = await import('vitest');
   vi.stubEnv('NODE_ENV', 'development');
   vi.stubEnv('SUMMARY_DEMO', '1');
-  vi.stubEnv('GROQ_API_KEY', '');
-  vi.resetModules();
+  vi.stubEnv('OPENROUTER_API_KEY', '');
   try {
-    const { createApp: factory } = await import('../src/app.js');
-    const app = factory();
+    const app = createApp();
     const path = '/api/events/000000000000000000000006/comments/summary';
     const res = await request(app).post(path);
     assert.equal(res.status, 200);
@@ -85,6 +83,5 @@ test('local sample is labeled and cannot read other events', async () => {
       .expect(401);
   } finally {
     vi.unstubAllEnvs();
-    vi.resetModules();
   }
 });

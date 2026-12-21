@@ -1,48 +1,52 @@
 import { demoId, demoFeedback } from '@app/shared/demoFeedback';
-import mongoose from 'mongoose';
-import { makeSummary } from '../services/commentSummary.js';
+import Comment from '../models/Comment.js';
+import Event from '../models/Event.js';
+import { generate, makeSummary } from '../services/commentSummary.js';
 
-// Restrict the proposed data contract to published events and visible feedback.
-async function readVisible(id, _user, limit) {
-  const eventId = new mongoose.Types.ObjectId(id);
-  const db = mongoose.connection.db;
-  const event = await db
-    .collection('events')
-    .findOne({ _id: eventId, status: 'published' }, { projection: { _id: 1 } });
-  if (!event) return null;
-  return db
-    .collection('comments')
-    .find({ eventId, status: 'visible', deletedAt: null }, { projection: { eventId: 1, text: 1 } })
-    .sort({ createdAt: -1, _id: -1 })
-    .limit(limit)
-    .toArray();
+// Returns the newest comments of one event, or null when the event does not exist.
+async function readComments(eventId, _user, limit) {
+  if (!(await Event.exists({ _id: eventId }))) return null;
+  const comments = await Comment.find({ event: eventId }).sort({ createdAt: -1 }).limit(limit);
+  return comments.map((comment) => ({ eventId: comment.event, text: comment.text }));
 }
 
-const demo = process.env.NODE_ENV === 'development' && process.env.SUMMARY_DEMO === '1';
-const liveSummary = makeSummary(readVisible);
-const sampleSummary = makeSummary(
+const summarizeComments = makeSummary(readComments);
+
+// `npm run demo:summary` shows the feature on sample comments, without a database or an account.
+const isDemo = (eventId) =>
+  process.env.NODE_ENV === 'development' && process.env.SUMMARY_DEMO === '1' && eventId === demoId;
+
+const summarizeSample = makeSummary(
   async () => demoFeedback.map((text) => ({ eventId: demoId, text })),
-  process.env.GROQ_API_KEY
-    ? undefined
-    : async () => 'Guests praised the sound and staff. One guest reported slow entry.',
+  async (texts) =>
+    process.env.OPENROUTER_API_KEY
+      ? generate(texts)
+      : 'Guests praised the sound and staff. One guest reported slow entry.',
 );
 
+// POST /api/events/:eventId/comments/summary (attendee)
 const cooldowns = new Map();
 export async function commentSummary(req, res) {
   res.set('Cache-Control', 'no-store');
   const { eventId } = req.params;
-  const sample = demo && eventId === demoId;
-  const user = sample ? { role: 'attendee', _id: 'sample' } : req.user;
+  const sample = isDemo(eventId);
+  const user = sample ? { role: 'attendee', id: 'sample' } : req.user;
+
+  // One request per attendee every 5 seconds, because each one calls the AI provider.
   if (user?.role === 'attendee') {
-    const key = String(user._id ?? user.id ?? req.ip);
     const now = Date.now();
     for (const [id, expiry] of cooldowns) if (expiry <= now) cooldowns.delete(id);
-    if (cooldowns.has(key))
+    if (cooldowns.has(user.id)) {
       return res.status(429).json({ message: 'Wait 5 seconds and try again.' });
-    cooldowns.set(key, now + 5000);
+    }
+    cooldowns.set(user.id, now + 5000);
   }
-  const [status, result] = await (sample ? sampleSummary : liveSummary)({ user, eventId });
-  if (sample)
-    result.source = process.env.GROQ_API_KEY ? 'Groq on sample data' : 'Static example • AI off';
+
+  const [status, result] = await (sample ? summarizeSample : summarizeComments)({ user, eventId });
+  if (sample) {
+    result.source = process.env.OPENROUTER_API_KEY
+      ? 'AI on sample data'
+      : 'Static example • AI off';
+  }
   res.status(status).json(result);
 }

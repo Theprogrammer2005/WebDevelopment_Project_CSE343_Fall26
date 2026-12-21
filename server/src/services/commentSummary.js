@@ -1,13 +1,14 @@
-export async function generate(texts, request = fetch, key = process.env.GROQ_API_KEY) {
+export async function generate(texts, request = fetch, key = process.env.OPENROUTER_API_KEY) {
   if (!key) throw new Error('Missing server credential');
-  const res = await request('https://api.groq.com/openai/v1/chat/completions', {
+  const res = await request('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(15000),
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
-      max_completion_tokens: 1024,
-      reasoning_effort: 'low',
+      // Free models. The second one picks any free model when the first is busy.
+      models: ['google/gemma-4-31b-it:free', 'openrouter/free'],
+      max_tokens: 1024,
+      reasoning: { effort: 'low' },
       messages: [
         {
           role: 'system',

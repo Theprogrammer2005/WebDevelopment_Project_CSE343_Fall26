@@ -13,9 +13,10 @@ const flagSchema = new mongoose.Schema(
     },
     details: { type: String, trim: true, maxlength: 500, default: '' },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
+// One flag per reporter, person and event
 flagSchema.index({ reporter: 1, targetUser: 1, event: 1 }, { unique: true });
 
 export default mongoose.model('Flag', flagSchema);

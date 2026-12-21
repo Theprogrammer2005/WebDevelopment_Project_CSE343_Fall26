@@ -1,9 +1,10 @@
+import crypto from 'node:crypto';
 import mongoose from 'mongoose';
-import crypto from 'crypto';
 
+// One document per seat, so every ticket has its own QR code and is checked in once.
 const ticketSchema = new mongoose.Schema(
   {
-    booking: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', required: true },
+    booking: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', required: true, index: true },
     event: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', required: true, index: true },
     attendee: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     ticketType: { type: String, required: true },
@@ -20,7 +21,7 @@ const ticketSchema = new mongoose.Schema(
     checkedInAt: { type: Date, default: null },
     checkedInBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export default mongoose.model('Ticket', ticketSchema);
