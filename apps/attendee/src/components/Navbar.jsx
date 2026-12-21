@@ -1,9 +1,8 @@
-import "./Navbar.css";
+import './Navbar.css';
 
 function Navbar() {
   return (
     <nav className="navbar">
-
       {/* Logo */}
       <div className="navbar-logo">
         <span className="logo-icon">✥</span>
@@ -18,12 +17,11 @@ function Navbar() {
       </div>
 
       {/* Authentication Buttons */}
-     <div className="navbar-actions">
-         <button className="language-btn">◎</button>
-         <button className="signin-btn">Sign in</button>
-         <button className="register-btn">Register</button>
-     </div>
-
+      <div className="navbar-actions">
+        <button className="language-btn">◎</button>
+        <button className="signin-btn">Sign in</button>
+        <button className="register-btn">Register</button>
+      </div>
     </nav>
   );
 }

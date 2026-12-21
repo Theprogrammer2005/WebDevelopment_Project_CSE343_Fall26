@@ -1,44 +1,40 @@
-import "./EventList.css";
+import Button from '@app/shared/components/Button';
+import EventImage from '@app/shared/components/EventImage';
+import Section from '@app/shared/components/Section';
+import TextLink from '@app/shared/components/TextLink';
+import { formatDateTime } from '@app/shared/lib/format';
 
-function EventList({ title, events, seeAllText }) {
+// The next events of one category, as a short list
+export default function EventList({ title, category, events, seeAllText }) {
+  const next = events.filter((event) => event.category === category).slice(0, 3);
+  if (next.length === 0) return null;
+
   return (
-    <section className="event-list-section">
-
-      <div className="event-list-header">
-        <h2>{title}</h2>
-
-        <a href="#">
+    <Section
+      title={title}
+      action={
+        <TextLink to={`/events?category=${category}`} className="text-sm">
           {seeAllText}
-        </a>
-      </div>
-
-      <div className="event-list">
-
-        {events.map((event) => (
-          <div className="event-row" key={event.id}>
-
-            <div className="event-thumbnail"></div>
-
-            <div className="event-details">
-              <h3>{event.name}</h3>
-              <p>{event.venue}</p>
+        </TextLink>
+      }
+    >
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+        {next.map((event) => (
+          <li key={event._id} className="flex flex-wrap items-center gap-4 p-4">
+            <div className="w-20 shrink-0">
+              <EventImage src={event.image} className="rounded-md" />
             </div>
-
-            <div className="event-date">
-              {event.date}
+            <div className="min-w-40 flex-1">
+              <h3 className="text-base font-semibold">{event.title}</h3>
+              <p className="text-sm text-muted">{event.venue}</p>
+              <p className="text-sm text-muted">{formatDateTime(event.dateTime)}</p>
             </div>
-
-            <button className="tickets-btn">
+            <Button variant="secondary" to={`/events/${event._id}`} className="w-full sm:w-auto">
               Tickets
-            </button>
-
-          </div>
+            </Button>
+          </li>
         ))}
-
-      </div>
-
-    </section>
+      </ul>
+    </Section>
   );
 }
-
-export default EventList;

@@ -1,83 +1,45 @@
-import { demoId, demoFeedback } from '@app/shared/demoFeedback';
-import CommentSummary from './components/CommentSummary';
-import { useEffect, useState } from 'react';
-import { Route, Routes, useParams } from 'react-router-dom';
-import { api } from './lib/api';
-import Navbar from "./components/Navbar";               // Start of attendee components
-import SearchBar from "./components/Searchbar";
-import EventCard from "./components/EventCard";
-import WeeklyEvents from "./components/WeeklyEvents";
-import EventList from "./components/EventList";
-import { concertEvents } from "./data/events";
-import { sportsEvents } from "./data/events";           // End of attendee components
+import { Route, Routes } from 'react-router-dom';
+import AuthPage from '@app/shared/components/AuthPage';
+import Layout from '@app/shared/components/Layout';
+import NotFound from '@app/shared/components/NotFound';
+import RequireAuth from '@app/shared/components/RequireAuth';
+import Booking from './pages/Booking';
+import Bookings from './pages/Bookings';
+import Checkout from './pages/Checkout';
+import Event from './pages/Event';
+import Events from './pages/Events';
+import Home from './pages/Home';
+import SummaryDemo from './pages/SummaryDemo';
 
-function Home() {
-  const [apiStatus, setApiStatus] = useState('checking…');
+const LINKS = [
+  { to: '/events', label: 'Events' },
+  { to: '/bookings', label: 'My bookings' },
+];
 
-  useEffect(() => {
-    api('/health')
-      .then((data) => setApiStatus(data.status))
-      .catch(() => setApiStatus('unreachable'));
-  }, []);
+const ORGANIZER_SITE = {
+  href: import.meta.env.DEV ? 'http://localhost:5174/organizer/' : '/organizer/',
+  label: 'Organize an event',
+};
 
-  return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="text-2xl font-bold">Attendee app</h1>
-      <p className="mt-2 text-gray-600">Skeleton is running. API status: {apiStatus}</p>
-    </main>
-  );
-}
+const AUTH_TEXT = 'Book tickets, rate events and leave comments.';
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/events/:eventId/summary" element={<SummaryPage />} />
-      <Route path="/events/:eventId/attendee" element={<AttendeePage />} />
+      <Route element={<Layout links={LINKS} otherSite={ORGANIZER_SITE} />}>
+        <Route index element={<Home />} />
+        <Route path="events" element={<Events />} />
+        <Route path="events/:eventId" element={<Event />} />
+        <Route path="events/:eventId/summary" element={<SummaryDemo />} />
+        <Route path="login" element={<AuthPage key="login" subtitle={AUTH_TEXT} />} />
+        <Route path="register" element={<AuthPage key="register" isNew subtitle={AUTH_TEXT} />} />
+        <Route element={<RequireAuth />}>
+          <Route path="events/:eventId/checkout" element={<Checkout />} />
+          <Route path="bookings" element={<Bookings />} />
+          <Route path="bookings/:bookingId" element={<Booking />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
-  );
-}
-
-function SummaryPage() {
-  const { eventId } = useParams();
-  return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-bold sm:text-3xl">Event feedback</h1>
-      <section className="flex max-w-xl flex-col gap-4">
-        <h2 className="text-xl font-semibold">Attendee comments</h2>
-        {import.meta.env.DEV && eventId === demoId && (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-muted">Local demo · 3 sample comments</p>
-            {demoFeedback.map((text) => (
-              <p key={text} className="rounded-lg border border-line bg-surface p-4 text-base">
-                {text}
-              </p>
-            ))}
-          </div>
-        )}
-        <CommentSummary key={eventId} eventId={eventId} />
-      </section>
-    </main>
-  );
-}
-
-function AttendeePage() {
-  return (
-    <>
-      <Navbar />
-      <SearchBar />
-      <EventCard />
-      <WeeklyEvents />
-      <EventList
-        title="Concerts"
-        events={concertEvents}
-        seeAllText="see all concerts"
-      />
-      <EventList
-        title="Sports"
-        events={sportsEvents}
-        seeAllText="See all sports"
-      />
-    </>
   );
 }
