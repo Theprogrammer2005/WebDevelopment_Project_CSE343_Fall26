@@ -8,10 +8,16 @@ const initialEvents = [
   {
     id: '1',
     title: 'Tech Conference 2026',
-    genre: 'Technology',
-    price: 100,
-    date: '2026-12-01T18:00:00Z',
-    tickets: 150,
+    description: 'Annual conference on software, AI, and product design.',
+    category: 'Technology',
+    dateTime: '2026-12-01T18:00:00Z',
+    venue: 'Cairo Convention Center',
+    image: '',
+    status: 'Published',
+    ticketTypes: [
+      { id: 't1', name: 'General', price: 100, quantity: 200 },
+      { id: 't2', name: 'VIP', price: 300, quantity: 50 },
+    ],
   },
 ];
 
@@ -22,14 +28,18 @@ export default function App() {
     setEvents((prev) => [...prev, newEvent]);
   };
 
-  const deleteEvent = (id) => {
-    setEvents((prev) => prev.filter((event) => event.id !== id));
-  };
-
   const updateEvent = (id, updated) => {
     setEvents((prev) =>
       prev.map((event) =>
         event.id === id ? { ...event, ...updated } : event,
+      ),
+    );
+  };
+
+  const cancelEvent = (id) => {
+    setEvents((prev) =>
+      prev.map((event) =>
+        event.id === id ? { ...event, status: 'Cancelled' } : event,
       ),
     );
   };
@@ -39,7 +49,7 @@ export default function App() {
       <Route path="/" element={<Navigate to="/organizer/dashboard" replace />} />
       <Route
         path="/organizer/dashboard"
-        element={<Home events={events} onDelete={deleteEvent} />}
+        element={<Home events={events} onCancelEvent={cancelEvent} />}
       />
       <Route
         path="/organizer/events/new"
@@ -49,6 +59,7 @@ export default function App() {
         path="/organizer/events/:id/edit"
         element={<EditEvent events={events} onUpdate={updateEvent} />}
       />
+      <Route path="*" element={<Navigate to="/organizer/dashboard" replace />} />
     </Routes>
   );
 }

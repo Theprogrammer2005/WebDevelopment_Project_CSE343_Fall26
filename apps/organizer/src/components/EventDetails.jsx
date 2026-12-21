@@ -1,49 +1,21 @@
-const priceFormatter = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'EGP',
-  maximumFractionDigits: 0,
-});
+import Button from './Button';
+import Badge from './Badge';
+import {
+  formatDateTime,
+  getPriceSummary,
+  getTotalCapacity,
+} from '../lib/format';
 
-const dateFormatter = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
+export default function EventDetails({ event, onEdit, onCancel }) {
+  const isCancelled = event.status === 'Cancelled';
+  const capacity = getTotalCapacity(event.ticketTypes);
+  const ticketTypesCount = event.ticketTypes.length;
 
-function formatPrice(price) {
-  return price === 0 ? 'Free' : priceFormatter.format(price);
-}
-
-function formatDate(date) {
-  const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime()) ? date : dateFormatter.format(parsed);
-}
-
-const BUTTON_BASE =
-  'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50';
-
-const SECONDARY =
-  'border-line-strong bg-surface text-ink hover:bg-surface-muted';
-
-const DANGER =
-  'border-danger bg-danger text-white hover:border-danger-hover hover:bg-danger-hover';
-
-export default function EventDetails({
-  title,
-  genre,
-  price,
-  date,
-  tickets,
-  image,
-  onEdit,
-  onDelete,
-}) {
   return (
     <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
-      {image ? (
+      {event.image ? (
         <img
-          src={image}
+          src={event.image}
           alt=""
           className="aspect-video w-full bg-surface-muted object-cover"
         />
@@ -52,27 +24,33 @@ export default function EventDetails({
       )}
 
       <div className="flex flex-1 flex-col gap-1 p-4">
-        <h3 className="text-base font-semibold">{title}</h3>
-        <p className="text-sm text-muted">{genre}</p>
-        <p className="text-sm text-muted">{formatDate(date)}</p>
-        <p className="text-sm font-medium">{formatPrice(price)}</p>
-        <p className="text-sm text-muted">Tickets left: {tickets}</p>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-base font-semibold">{event.title}</h3>
+          <Badge status={event.status} />
+        </div>
+
+        <p className="text-sm text-muted">{event.category}</p>
+        <p className="text-sm text-muted">{formatDateTime(event.dateTime)}</p>
+        <p className="text-sm text-muted">{event.venue}</p>
+        <p className="text-sm font-medium">
+          {getPriceSummary(event.ticketTypes)}
+        </p>
+        <p className="text-sm text-muted">
+          {ticketTypesCount}{' '}
+          {ticketTypesCount === 1 ? 'ticket type' : 'ticket types'} ·{' '}
+          {capacity} {capacity === 1 ? 'ticket' : 'tickets'} total
+        </p>
 
         <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onEdit}
-            className={`${BUTTON_BASE} ${SECONDARY}`}
-          >
+          <Button variant="secondary" onClick={onEdit} disabled={isCancelled}>
             Edit
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            className={`${BUTTON_BASE} ${DANGER}`}
-          >
-            Delete
-          </button>
+          </Button>
+
+          {!isCancelled && (
+            <Button variant="danger" onClick={onCancel}>
+              Cancel event
+            </Button>
+          )}
         </div>
       </div>
     </article>
