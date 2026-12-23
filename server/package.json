@@ -4,37 +4,28 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsup",
-    "start": "node dist/index.js",
-    "db:init": "node src/db/init.js",
-    "db:seed": "node src/db/seed.js",
-    "typecheck": "tsc --noEmit",
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "seed": "node seed.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
     "@app/shared": "^0.1.0",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
-    "mongodb": "^7.7.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.4",
     "morgan": "^1.12.1",
+    "qrcode": "^1.5.3",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/morgan": "^1.9.10",
-    "@types/node": "^26.6.5",
-    "@types/supertest": "^7.2.1",
-    "@types/swagger-ui-express": "^4.1.8",
+    "mongodb-memory-server-core": "^12.1.0",
     "supertest": "^7.3.1",
-    "tsup": "^9.0.0",
-    "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
     "vitest": "^5.0.5"
   }
 }
